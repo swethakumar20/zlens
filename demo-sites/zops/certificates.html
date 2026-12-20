@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificates · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head">
+        <div><h1>Certificates</h1><p>Issued only when the course is complete <b>and</b> fees are fully paid.</p></div>
+        <div class="actions"><button class="btn btn-sky" id="issue-all" onclick="issueAllReady()" data-zlens-event="bulk_issue_click">Issue all ready</button></div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><div class="chips" id="chips"></div></div>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Certificates");</script>
+<script>
+
+var tab = "ready";
+function render() {
+  var S = load().students;
+  var ready = S.filter(function (s) { return certStatus(s) === "ready"; }).length;
+  var b = document.getElementById("issue-all");
+  b.disabled = !ready; b.textContent = ready ? "Issue all ready (" + ready + ")" : "Nothing ready to issue";
+  document.getElementById("chips").innerHTML = [["ready", "Ready to issue"], ["blocked", "Blocked"], ["issued", "Issued"]].map(function (c) {
+    var n = S.filter(function (s) { return certStatus(s) === c[0]; }).length;
+    return '<button class="' + (tab === c[0] ? "on" : "") + '" onclick="tab=\'' + c[0] + '\';render()">' + c[1] + "<b>" + n + "</b></button>";
+  }).join("");
+  var rows = S.filter(function (s) { return certStatus(s) === tab; });
+  document.getElementById("list").innerHTML = rows.length ? rows.map(function (s) {
+    var right;
+    if (tab === "ready") right = pill("type", s.type) + ' <button class="btn btn-sky btn-sm" onclick="event.stopPropagation();issueCert(\'' + s.id + '\')">Issue certificate</button>';
+    else if (tab === "issued") right = '<small style="color:var(--muted);margin-right:8px">' + s.certificate.no + "</small>" +
+      '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showCert(\'' + s.id + '\')">View & print</button>';
+    else right = '<small style="color:var(--red);font-weight:600;margin-right:8px">' + blockReason(s) + "</small>" + (payStatus(s) !== "paid"
+      ? '<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();recordPayment(\'' + s.id + '\')">Record payment</button>'
+      : '<span class="pill partial">Course in progress</span>');
+    return studentRow(s, right);
+  }).join("") : '<div class="empty">' + (tab === "ready" ? "Nothing waiting. Great job!" : "Nothing here") + "</div>";
+}
+render();
+</script>
+</body>
+</html>

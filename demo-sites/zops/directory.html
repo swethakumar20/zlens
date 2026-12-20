@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentors · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head"><div><h1>Mentors</h1><p>Who submits what, and how their students are doing.</p></div></div>
+      <div class="grid g3" id="mentors"></div>
+    </div>
+  </main>
+</div>
+<script>layout("Mentors");</script>
+<script>
+
+function render() {
+  var S = load().students;
+  document.getElementById("mentors").innerHTML = Object.keys(MENTORS).map(function (m) {
+    var g = S.filter(function (s) { return s.mentor === m; });
+    var avg = g.length ? Math.round(g.reduce(function (a, s) { return a + s.completion; }, 0) / g.length) : 0;
+    return '<div class="card mentor"><div class="ph">' + initials(m.replace(".", "")) + "</div><h4>" + m + '</h4><small style="color:var(--muted)">' + MENTORS[m] +
+      '</small><div class="stats"><div><b>' + g.length + "</b><small>Students</small></div><div><b>" + avg + "%</b><small>Avg progress</small></div><div><b>" +
+      g.filter(function (s) { return s.certificate; }).length + '</b><small>Certified</small></div></div><a class="btn btn-ghost btn-sm" href="/students?mentor=' +
+      encodeURIComponent(m) + '">View students →</a></div>';
+  }).join("");
+}
+render();
+</script>
+</body>
+</html>

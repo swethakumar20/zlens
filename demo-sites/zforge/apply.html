@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply · zForge</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="forge.js"></script>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<main>
+
+<section class="phead"><div class="wrap"><h1>Apply</h1><p>Three short steps. No application fee.</p></div></section>
+<section class="s"><div class="wrap apply-grid">
+  <div class="panel">
+    <form id="apply" novalidate>
+      <div class="progress" id="progress"><div class="done"><i></i><small>About you</small></div><div><i></i><small>Program</small></div><div><i></i><small>Background</small></div></div>
+      <div class="stepf on" data-step="0">
+        <div class="r2"><label>Full name<input name="full_name" required autocomplete="name"></label><label>Phone<input name="phone" required autocomplete="tel"></label></div>
+        <label>Email<input type="email" name="email" required autocomplete="email"></label>
+        <label>City<input name="city" autocomplete="address-level2"></label>
+      </div>
+      <div class="stepf" data-step="1">
+        <label>Program<select name="program" id="program"></select></label>
+        <span style="font-weight:600;font-size:13.5px">Batch</span>
+        <div class="choice">
+          <label><input type="radio" name="batch" value="weekday" checked>Weekday<small>7–9 PM</small></label>
+          <label><input type="radio" name="batch" value="weekend">Weekend<small>Sat–Sun</small></label>
+          <label><input type="radio" name="batch" value="fast">Fast-track<small>Full-time</small></label>
+        </div>
+      </div>
+      <div class="stepf" data-step="2">
+        <label>Current status<select name="status"><option>Student</option><option>Working professional</option><option>Career break</option></select></label>
+        <label>Experience (years)<select name="experience"><option>0</option><option>1–2</option><option>3–5</option><option>5+</option></select></label>
+        <label>Why this program? <textarea name="goal" rows="3" placeholder="One or two lines"></textarea></label>
+      </div>
+      <p class="err" id="err">Please fill in your name, a valid email and phone.</p>
+      <div class="acts"><button class="btn btn-ghost" type="button" id="back" style="visibility:hidden">← Back</button>
+        <button class="btn btn-red" type="button" id="next">Continue →</button>
+        <button class="btn btn-red" type="submit" id="send" style="display:none"><span class="spin"></span>Submit application</button></div>
+    </form>
+    <div class="done-box" id="done"><div class="tick">✓</div><h2>Application received</h2><p style="color:var(--muted)">A counsellor will call you within 24 hours.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap"><a class="btn btn-dark" href="/programs">Browse programs</a><button class="btn btn-ghost" type="button" onclick="bookCall()">Book a call now</button></div></div>
+  </div>
+  <aside class="panel" id="summary"></aside>
+</div></section>
+</main>
+<footer id="foot"></footer>
+<script>layout("");
+
+var sel = document.getElementById("program"), step = 0;
+sel.innerHTML = PROGRAMS.map(function (p) { return '<option value="' + p.id + '"' + (p.id === param("program") ? " selected" : "") + ">" + p.title + "</option>"; }).join("");
+function summary() {
+  var p = prog(sel.value);
+  document.getElementById("summary").innerHTML = '<span class="kicker">Your program</span><h3>' + p.title + '</h3><div class="pills" style="margin-top:12px"><span class="pill red">' + p.weeks +
+    ' weeks</span><span class="pill">' + p.mode + '</span></div><div class="fee" style="margin-top:16px">' + inr(p.fee) + "<small>Starts " + p.start + " · EMI from " + inr(Math.round(p.fee / 12)) + "/month</small></div>" +
+    '<ul class="side-list"><li>Live classes with ' + p.tools.join(", ") + "</li><li>Capstone with a partner company</li><li>Placement support until hired</li></ul>";
+}
+sel.addEventListener("change", summary); summary();
+function show(n) {
+  step = n;
+  document.querySelectorAll(".stepf").forEach(function (s) { s.classList.toggle("on", +s.getAttribute("data-step") === n); });
+  document.querySelectorAll("#progress > div").forEach(function (d, i) { d.classList.toggle("done", i <= n); });
+  document.getElementById("back").style.visibility = n ? "visible" : "hidden";
+  document.getElementById("next").style.display = n < 2 ? "" : "none";
+  document.getElementById("send").style.display = n === 2 ? "" : "none";
+}
+function valid() {
+  var f = document.getElementById("apply");
+  var ok = f.full_name.value.trim() && /.+@.+\..+/.test(f.email.value) && f.phone.value.trim().length >= 8;
+  document.getElementById("err").style.display = ok ? "none" : "block";
+  return ok;
+}
+document.getElementById("next").onclick = function () { if (step === 0 && !valid()) return; track("apply_step_" + (step + 2)); show(step + 1); };
+document.getElementById("apply").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && step < 2) { e.preventDefault(); document.getElementById("next").click(); }
+});
+document.getElementById("back").onclick = function () { show(step - 1); };
+document.getElementById("apply").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var b = document.getElementById("send"); if (b.classList.contains("loading")) return;
+  b.classList.add("loading");
+  setTimeout(function () {
+    track("application_submitted", { program: sel.value });
+    document.getElementById("apply").style.display = "none"; document.getElementById("done").style.display = "block";
+  }, 1500);
+});</script>
+</body>
+</html>

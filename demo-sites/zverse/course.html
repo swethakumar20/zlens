@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course · zVerse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div id="detail"></div>
+    </div>
+  </main>
+</div>
+<script>layout("Courses");
+
+var c = course(param("id")) || COURSES[0];
+document.title = c.title + " · zVerse";
+document.getElementById("detail").innerHTML =
+  '<section class="hero" style="padding:40px 44px"><span class="eyebrow"><i></i>' + c.level + " · " + c.weeks + " weeks · ★ " + c.rating + "</span><h1 style=\"font-size:36px\">" + c.title +
+  "</h1><p>" + c.desc + "</p></section>" +
+  '<div class="detail"><div class="panel"><div class="tabs" role="tablist">' +
+  ["Overview", "Syllabus", "Mentor", "FAQ"].map(function (t, i) { return '<button type="button" class="' + (i ? "" : "on") + '" data-tab="' + t + '">' + t + "</button>"; }).join("") +
+  '</div><div class="tab on" data-panel="Overview"><ul class="checks"><li>Live weekly sessions</li><li>Recorded classes</li><li>Real projects</li><li>AI tutor 24/7</li><li>Mentor code reviews</li><li>Career support</li></ul></div>' +
+  '<div class="tab" data-panel="Syllabus"><ul class="modules">' + c.modules.map(function (m, i) { return "<li><span><b>" + String(i + 1).padStart(2, "0") + "</b>" + m + '</span><span class="meta">' + (1 + i % 3) + " wk</span></li>"; }).join("") + "</ul></div>" +
+  '<div class="tab" data-panel="Mentor"><div class="mentor-row"><div class="av">' + c.mentor.slice(0, 1) + c.mentor.split(" ")[1].slice(0, 1) + "</div><div><h3>" + c.mentor + '</h3><div class="meta">' + MENTOR_INFO[c.mentor] + "</div></div></div></div>" +
+  '<div class="tab" data-panel="FAQ"><div class="faq"><details><summary>How long are sessions?</summary><p>Two hours, twice a week, plus project time.</p></details><details><summary>Can I switch batch?</summary><p>Yes, once, free of charge.</p></details></div></div></div>' +
+  '<aside class="panel buy"><div class="meta">Program fee</div><div class="price">' + inr(c.price) + '</div><div class="meta">or ' + inr(Math.round(c.price / 10)) + "/month · no-cost EMI</div>" +
+  "<ul><li>Starts 5 January 2027</li><li>" + c.weeks + " weeks · " + (c.learners / 1000).toFixed(1) + "k learners</li><li>Verified certificate</li></ul>" +
+  '<a class="btn btn-red btn-block" data-zlens-event="enroll_click" href="/enroll?course=' + c.id + '">Enroll in this course</a>' +
+  '<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" onclick="openTutor(\'Tell me about this course\')">Ask about this course</button></aside></div>';
+document.querySelectorAll(".tabs button").forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    document.querySelectorAll(".tab").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-panel") === b.getAttribute("data-tab")); });
+    track("course_tab_" + b.getAttribute("data-tab").toLowerCase());
+  };
+});</script>
+</body>
+</html>

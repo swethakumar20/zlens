@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head">
+        <div><h1 id="hello">Good day</h1><p>Your certificate pipeline at a glance.</p></div>
+        <div class="actions">
+          <button class="btn btn-sky" id="issue-all" onclick="issueAllReady()" data-zlens-event="bulk_issue_click">Issue all ready</button>
+        </div>
+      </div>
+      <div class="grid g4" style="margin-bottom:18px">
+        <div class="card kpi"><div class="label"><i>☰</i>Students</div><div class="value" id="k-students">0</div><div class="sub">submitted by mentors</div></div>
+        <div class="card kpi"><div class="label"><i>₹</i>Fees outstanding</div><div class="value" id="k-due">0</div><div class="sub" id="k-due-sub"></div></div>
+        <div class="card kpi"><div class="label"><i>✓</i>Ready to issue</div><div class="value" id="k-ready">0</div><div class="sub">complete and fully paid</div></div>
+        <div class="card kpi"><div class="label"><i>★</i>Certificates issued</div><div class="value" id="k-issued">0</div><div class="sub">all time</div></div>
+      </div>
+      <div class="card" style="margin-bottom:18px"><h3>Certificate pipeline <small>each student moves left to right</small></h3><div class="pipeline" id="pipe"></div></div>
+      <div class="grid g2" style="margin-bottom:18px">
+        <div class="card"><h3>Needs attention <a class="btn btn-ghost btn-sm" href="/certificates">All certificates →</a></h3><div class="list" id="attention"></div></div>
+        <div class="card"><h3>Recent activity</h3><div class="feed" id="feed"></div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><h3>Fees by program <small>collected vs due</small></h3><div class="hbars" id="bars"></div>
+          <div class="legend"><span style="--c:var(--navy)">Collected</span><span style="--c:#9fd8f3">Due</span></div></div>
+        <div class="card"><h3>Certificate types</h3><div id="types"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Dashboard");</script>
+<script>
+
+var h = new Date().getHours();
+document.getElementById("hello").textContent = (h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + ", Operations";
+function render() {
+  var d = load(), S = d.students;
+  var ready = S.filter(function (s) { return certStatus(s) === "ready"; });
+  var issued = S.filter(function (s) { return s.certificate; });
+  var totalDue = S.reduce(function (a, s) { return a + due(s); }, 0);
+  countUp(document.getElementById("k-students"), S.length);
+  countUp(document.getElementById("k-due"), totalDue, "₹");
+  countUp(document.getElementById("k-ready"), ready.length);
+  countUp(document.getElementById("k-issued"), issued.length);
+  document.getElementById("k-due-sub").textContent = S.filter(function (s) { return payStatus(s) !== "paid"; }).length + " students with a balance";
+  document.getElementById("issue-all").disabled = !ready.length;
+  document.getElementById("issue-all").textContent = ready.length ? "Issue all ready (" + ready.length + ")" : "Nothing ready to issue";
+  var stages = [["Submitted", S.length], ["Fully paid", S.filter(function (s) { return payStatus(s) === "paid"; }).length],
+    ["Ready or issued", ready.length + issued.length], ["Issued", issued.length]];
+  document.getElementById("pipe").innerHTML = stages.map(function (st) {
+    return '<div class="stage"><b>' + st[1] + "</b><span>" + st[0] + '</span><div class="bar"><i data-w="' + (S.length ? st[1] / S.length * 100 : 0) + '"></i></div></div>';
+  }).join("");
+  var blocked = S.filter(function (s) { return certStatus(s) === "blocked"; }).slice(0, 5);
+  document.getElementById("attention").innerHTML = blocked.length ? blocked.map(function (s) {
+    var btn = payStatus(s) !== "paid"
+      ? '<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();recordPayment(\'' + s.id + '\')">Record payment</button>'
+      : '<span class="pill partial">In progress</span>';
+    return studentRow(s, '<small style="color:var(--muted);margin-right:8px">' + blockReason(s) + "</small>" + btn);
+  }).join("") : '<div class="empty">Nothing is blocked 🎉</div>';
+  document.getElementById("feed").innerHTML = d.activity.slice(0, 7).map(function (a) {
+    return "<div><i>" + a.i + "</i><span>" + esc(a.text) + "</span><small>" + a.t.slice(5) + "</small></div>";
+  }).join("");
+  var progs = {};
+  S.forEach(function (s) { var p = progs[s.program] = progs[s.program] || { paid: 0, due: 0 }; p.paid += s.paid; p.due += due(s); });
+  var max = Math.max.apply(null, Object.keys(progs).map(function (k) { return progs[k].paid + progs[k].due; }));
+  document.getElementById("bars").innerHTML = Object.keys(progs).map(function (k) {
+    var p = progs[k];
+    return '<div class="hbar" title="' + k + ": ₹" + inr(p.paid) + " collected, ₹" + inr(p.due) + ' due"><span>' + k.split(" ")[0] + " " + (k.split(" ")[1] || "") +
+      '</span><div class="track"><i class="paid" data-w="' + p.paid / max * 100 + '"></i><i class="due" data-w="' + p.due / max * 100 + '"></i></div><b class="num">₹' + inr(Math.round((p.paid + p.due) / 1000)) + "k</b></div>";
+  }).join("");
+  var types = ["Course completion", "Internship"].map(function (t) {
+    var g = S.filter(function (s) { return s.type === t; });
+    return '<div class="row-item"><div class="mini-av">' + (t[0]) + '</div><div class="who"><b>' + t + "</b><small>" + g.filter(function (s) { return s.certificate; }).length +
+      " issued · " + g.filter(function (s) { return certStatus(s) === "ready"; }).length + ' ready</small></div><b class="head" style="font-size:22px;color:var(--navy)">' + g.length + "</b></div>";
+  }).join("");
+  document.getElementById("types").innerHTML = '<div class="list">' + types + "</div>";
+  setTimeout(function () { document.querySelectorAll("[data-w]").forEach(function (i) { i.style.width = i.getAttribute("data-w") + "%"; }); }, 80);
+}
+render();
+</script>
+</body>
+</html>

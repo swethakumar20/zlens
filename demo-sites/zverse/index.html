@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zVerse · AI-powered learning</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <section class="hero">
+        <span class="eyebrow"><i></i>New cohort · 5 January 2027</span>
+        <h1>Learn AI skills with an <em>AI tutor</em> beside you.</h1>
+        <p>Mentor-led courses in AI, data and web development. Real projects, recorded sessions, career support.</p>
+        <div class="cta">
+          <a class="btn btn-red" href="/courses">Explore courses</a>
+          <button class="btn btn-glass" type="button" onclick="openTutor('Suggest a course for me')">Help me choose ✦</button>
+        </div>
+        <div class="orb"></div>
+      </section>
+      <div class="stats">
+        <div class="stat reveal"><b class="count" data-to="12400" data-suffix="+"></b><small>Learners</small></div>
+        <div class="stat reveal"><b class="count" data-to="94" data-suffix="%"></b><small>Completion rate</small></div>
+        <div class="stat reveal"><b class="count" data-to="40" data-suffix="+"></b><small>Industry mentors</small></div>
+        <div class="stat reveal"><b class="count" data-to="180" data-suffix="+"></b><small>Hiring partners</small></div>
+      </div>
+      <section class="section">
+        <div class="section-head"><div><h2>Popular right now</h2><p>Most enrolled this month</p></div><a class="link-red" href="/courses">All courses →</a></div>
+        <div class="cats" style="margin-bottom:18px">
+          <a class="cat" href="/courses?cat=AI">✦ AI</a><a class="cat" href="/courses?cat=Data">▤ Data</a>
+          <a class="cat" href="/courses?cat=Web">⌘ Web</a><a class="cat" href="/courses?cat=Cloud">☁ Cloud</a>
+        </div>
+        <div class="grid3" id="popular"></div>
+      </section>
+      <section class="section">
+        <div class="section-head"><div><h2>Why zVerse</h2></div></div>
+        <div class="features">
+          <div class="feature reveal"><div class="ic">✦</div><h4>AI tutor, 24/7</h4><p>Instant answers while you learn.</p></div>
+          <div class="feature reveal"><div class="ic">◎</div><h4>Live mentors</h4><p>Weekly sessions with industry experts.</p></div>
+          <div class="feature reveal"><div class="ic">★</div><h4>Real projects</h4><p>A portfolio you can show employers.</p></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-head"><div><h2>Learner stories</h2></div></div>
+        <div class="features">
+          <div class="quote reveal"><span class="stars">★★★★★</span><p>“The AI tutor answered my doubts at midnight. I built a RAG app in week four.”</p><div class="who"><div class="av">AS</div><div><b>Ananya S.</b><small>Generative AI · now ML Engineer</small></div></div></div>
+          <div class="quote reveal"><span class="stars">★★★★★</span><p>“Clear, practical and the mentor reviews were gold. Landed my first data role.”</p><div class="who"><div class="av">VD</div><div><b>Vikram D.</b><small>Data Science · now Analyst</small></div></div></div>
+          <div class="quote reveal"><span class="stars">★★★★★</span><p>“Weekend batches fit my job perfectly. The capstone got me interviews.”</p><div class="who"><div class="av">MI</div><div><b>Meera I.</b><small>Full-Stack · now Developer</small></div></div></div>
+        </div>
+      </section>
+      <section class="section">
+        <div class="section-head"><div><h2>Questions</h2></div></div>
+        <div class="faq">
+          <details><summary>Do I need experience?</summary><p>No. Beginner courses start from zero. The AI tutor suggests the right level.</p></details>
+          <details><summary>Are sessions recorded?</summary><p>Yes. Every live session is recorded and available for the full course.</p></details>
+          <details><summary>Is there EMI?</summary><p>Yes. No-cost EMI for up to 10 months on every course.</p></details>
+        </div>
+      </section>
+      <div class="band"><div><h3>Next cohort starts 5 January</h3><p>Seats are limited to 40 per batch.</p></div><a class="btn btn-dark" href="/enroll">Reserve your seat</a></div>
+    </div>
+  </main>
+</div>
+<script>layout("Home");
+
+document.getElementById("popular").innerHTML = COURSES.slice(0, 3).map(courseCard).join("");
+document.querySelectorAll(".count").forEach(countUp);</script>
+</body>
+</html>

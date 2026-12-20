@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submissions · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head"><div><h1>Mentor submissions</h1><p>Mentors submit each student once. Operations picks it up from here.</p></div></div>
+      <div class="grid g2">
+        <div class="card"><h3>New submission</h3>
+          <form class="form" id="mentor-submission">
+            <div class="r2"><label>Student name<input name="name" required></label><label>Student ID<input name="student_id" placeholder="STU-0000" required></label></div>
+            <div class="r2"><label>Email<input type="email" name="email" required></label><label>Phone<input name="phone" required></label></div>
+            <div class="r2"><label>Program<select name="program"><option>Generative AI Engineering</option><option>Data Science with Python</option><option>Agentic AI &amp; LangGraph</option><option>Full-Stack with React &amp; FastAPI</option><option>Prompt Engineering Essentials</option><option>MLOps on the Cloud</option></select></label><label>Mentor<select name="mentor"><option>Arjun K.</option><option>Priya R.</option><option>Sanjay M.</option><option>Nisha V.</option><option>Divya L.</option></select></label></div>
+            <div class="r3"><label>Start date<input type="date" name="start" required></label><label>End date<input type="date" name="end" required></label>
+              <label>Completion %<input type="number" name="completion" min="0" max="100" value="100" required></label></div>
+            <label>Certificate type<select name="type"><option>Course completion</option><option>Internship</option></select></label>
+            <div><button class="btn btn-navy">Submit to operations</button></div>
+            <div id="form-msg" style="color:var(--red);font-weight:600"></div>
+          </form>
+        </div>
+        <div class="card"><h3>Latest submissions</h3><div class="list" id="latest"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Submissions");</script>
+<script>
+
+function render() {
+  var S = load().students.slice().reverse().slice(0, 8);
+  document.getElementById("latest").innerHTML = S.map(function (s) {
+    return studentRow(s, '<div style="text-align:right"><div class="progress"><i style="width:' + s.completion + '%"></i></div><small style="color:var(--muted)">' + s.submitted + "</small></div>");
+  }).join("");
+}
+document.getElementById("mentor-submission").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var f = e.target, d = load(), id = f.student_id.value.trim().toUpperCase();
+  if (find(d, id)) { document.getElementById("form-msg").textContent = "A student with ID " + id + " already exists."; return; }
+  if (f.end.value < f.start.value) { document.getElementById("form-msg").textContent = "End date must be after the start date."; return; }
+  document.getElementById("form-msg").textContent = "";
+  var s = { id: id, name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), program: f.program.value, type: f.type.value,
+    mentor: f.mentor.value, start: f.start.value, end: f.end.value, completion: Number(f.completion.value), fee: FEES[f.program.value], paid: 0,
+    payments: [], submitted: today(), certificate: null, history: [{ date: today(), text: "Submitted by mentor " + f.mentor.value }] };
+  d.students.push(s);
+  log(d, "✎", s.name + " submitted by " + s.mentor);
+  save(d);
+  f.reset();
+  toast("Submitted · finance will confirm the payment");
+  refresh();
+  openStudent(id);
+});
+render();
+</script>
+</body>
+</html>

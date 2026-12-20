@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enroll · zVerse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="detail" style="margin-top:0">
+        <div class="panel">
+          <form class="form" id="enroll">
+            <div><h2>Enroll</h2><p class="meta" style="margin-top:6px">Takes under a minute. We'll call you to confirm your batch.</p></div>
+            <div class="r2"><label>Full name<input name="full_name" required autocomplete="name"></label><label>Phone<input name="phone" required autocomplete="tel"></label></div>
+            <label>Email<input type="email" name="email" required autocomplete="email"></label>
+            <div class="r2"><label>Course<select name="course" id="course"></select></label>
+              <label>Batch<select name="batch"><option>Weekday evenings</option><option>Weekends</option></select></label></div>
+            <button class="btn btn-red" id="submit" type="submit"><span class="spin"></span>Submit enrollment</button>
+          </form>
+          <div class="success" id="done"><div class="tick">✓</div><h2>You're in!</h2><p class="meta" style="justify-content:center;margin:8px 0 18px">We'll call you within 24 hours to confirm your batch.</p>
+            <a class="btn btn-dark" href="/courses">Back to courses</a></div>
+        </div>
+        <aside class="panel buy" id="summary"></aside>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Courses");
+
+var sel = document.getElementById("course");
+sel.innerHTML = COURSES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === param("course") ? " selected" : "") + ">" + c.title + "</option>"; }).join("");
+function summary() {
+  var c = course(sel.value);
+  document.getElementById("summary").innerHTML = '<div class="art ' + c.art + '" style="border-radius:14px;height:110px"><b>' + c.short + '</b></div><h3 style="margin-top:14px">' + c.title +
+    '</h3><div class="meta" style="margin-top:6px">' + c.weeks + " weeks · " + c.level + '</div><div class="price" style="margin-top:12px">' + inr(c.price) + "</div><div class=\"meta\">no-cost EMI available</div>";
+}
+sel.addEventListener("change", summary); summary();
+document.getElementById("enroll").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var b = document.getElementById("submit");
+  if (b.classList.contains("loading")) return;
+  b.classList.add("loading");
+  setTimeout(function () {
+    track("enrollment_completed", { course: sel.value });
+    document.getElementById("enroll").style.display = "none";
+    document.getElementById("done").style.display = "block";
+  }, 1600);
+});</script>
+</body>
+</html>

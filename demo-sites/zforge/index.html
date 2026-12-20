@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zForge · Mentor-led training academy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="forge.js"></script>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<main>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="tag">● Admissions open · January 2027</span>
+    <h1>Forge a <b>career</b>, not just a certificate.</h1>
+    <p>Live programs taught by engineers from top companies. Real projects. Placement support until you're hired.</p>
+    <div class="cta"><a class="btn btn-red" href="/programs">Explore programs</a><button class="btn btn-line" type="button" onclick="bookCall()">Talk to a mentor</button></div>
+    <div class="trust"><div><b>4,800+</b>graduates</div><div><b>92%</b>placed in 6 months</div><div><b>₹7.4 LPA</b>average package</div></div>
+  </div>
+  <div class="hero-card">
+    <h4>This week at zForge</h4>
+    <div class="row"><span class="ic">AI</span><div><b>AI Engineer · demo day</b><small>14 capstones presented</small></div></div>
+    <div class="row"><span class="ic">✓</span><div><b>37 offers this month</b><small>Across 21 hiring partners</small></div></div>
+    <div class="row"><span class="ic">▶</span><div><b>Free webinar · Saturday</b><small>Breaking into data roles</small></div></div>
+    <div class="bar"><i></i></div><small style="color:#a9a1ad;display:block;margin-top:8px">January batch 78% full</small>
+  </div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="shead"><div><span class="kicker">Programs</span><h2>Pick your track</h2></div><a class="btn btn-ghost" href="/programs">All 6 programs →</a></div>
+  <div class="g3" id="featured"></div>
+</div></section>
+
+<section class="s alt"><div class="wrap">
+  <div class="shead"><div><span class="kicker">How it works</span><h2>From day one to job offer</h2></div></div>
+  <div class="g4">
+    <div class="step reveal"><div class="n">1</div><h4>Apply</h4><p>Two minutes. No fee to apply.</p></div>
+    <div class="step reveal"><div class="n">2</div><h4>Learn live</h4><p>Small batches, real mentors.</p></div>
+    <div class="step reveal"><div class="n">3</div><h4>Build</h4><p>Projects with partner companies.</p></div>
+    <div class="step reveal"><div class="n">4</div><h4>Get hired</h4><p>Mock interviews and referrals.</p></div>
+  </div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="shead"><div><span class="kicker">Mentors</span><h2>Learn from people who hire</h2></div><a class="btn btn-ghost" href="/mentors">Meet all mentors →</a></div>
+  <div class="g4" id="mentors"></div>
+</div></section>
+
+<section class="s alt"><div class="wrap">
+  <div class="shead"><div><span class="kicker">Outcomes</span><h2>Graduate stories</h2></div></div>
+  <div class="g3">
+    <div class="story reveal"><span class="jump">₹3.2 → ₹9.5 LPA</span><p>“Support engineer to data analyst in five months. The SQL mentor was brilliant.”</p><div class="who"><span class="av">RS</span><div><b>Rohan S.</b><small>Data Analyst · Fintech</small></div></div></div>
+    <div class="story reveal"><span class="jump">Fresher → ₹8 LPA</span><p>“My capstone became my interview story. Got two offers.”</p><div class="who"><span class="av">KP</span><div><b>Kavya P.</b><small>AI Engineer · SaaS</small></div></div></div>
+    <div class="story reveal"><span class="jump">₹5 → ₹14 LPA</span><p>“Kubernetes finally clicked. The labs felt like real work.”</p><div class="who"><span class="av">AJ</span><div><b>Aditya J.</b><small>DevOps Engineer · E-commerce</small></div></div></div>
+  </div>
+</div></section>
+
+<section class="s"><div class="wrap">
+  <div class="webinar reveal">
+    <div><h3>Free webinar: breaking into data roles</h3><p>Saturday, 11 AM IST · live with Rahul Kapoor</p></div>
+    <form id="webinar"><input type="email" name="email" placeholder="Your email" required aria-label="Email for webinar"><button class="btn btn-red" type="submit">Save my seat</button></form>
+  </div>
+</div></section>
+
+<section class="s alt" id="faq"><div class="wrap">
+  <div class="shead"><div><span class="kicker">FAQ</span><h2>Good questions</h2></div></div>
+  <div class="faq">
+    <details><summary>Do I need a tech background?</summary><p>No. Most tracks start from basics. Our counsellors check fit on the call.</p></details>
+    <details><summary>What if I don't get placed?</summary><p>Placement support continues until you're hired, for up to 12 months.</p></details>
+    <details><summary>Can I pay in instalments?</summary><p>Yes. No-cost EMI up to 12 months, and scholarships for women in tech.</p></details>
+  </div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+<script>layout("Home");
+
+document.getElementById("featured").innerHTML = PROGRAMS.slice(0, 3).map(function (p) { return progCard(p); }).join("");
+document.getElementById("mentors").innerHTML = MENTORS.slice(0, 4).map(mentorCard).join("");
+document.getElementById("webinar").addEventListener("submit", function (e) {
+  e.preventDefault(); track("webinar_signup"); this.reset(); toast("Seat saved. The link is on its way to your inbox.");
+});</script>
+</body>
+</html>

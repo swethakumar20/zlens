@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Students · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head">
+        <div><h1>Students</h1><p>Click a student for full details and actions.</p></div>
+        <div class="actions"><button class="btn btn-ghost" onclick="exportCSV(filtered())">⇩ Export CSV</button></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="q" placeholder="Search name, ID or email" aria-label="Search students" style="flex:1;min-width:200px">
+          <select id="program" aria-label="Filter by program"><option value="">All programs</option></select>
+          <select id="mentor" aria-label="Filter by mentor"><option value="">All mentors</option></select>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Program</th><th>Type</th><th>Progress</th><th>Payment</th><th>Certificate</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Students");</script>
+<script>
+
+var params = new URLSearchParams(location.search), filter = "all";
+document.getElementById("q").value = params.get("q") || "";
+Object.keys(FEES).forEach(function (p) { document.getElementById("program").insertAdjacentHTML("beforeend", "<option>" + p + "</option>"); });
+Object.keys(MENTORS).forEach(function (m) { document.getElementById("mentor").insertAdjacentHTML("beforeend", "<option" + (params.get("mentor") === m ? " selected" : "") + ">" + m + "</option>"); });
+["q", "program", "mentor"].forEach(function (id) { document.getElementById(id).addEventListener("input", render); });
+function filtered() {
+  var q = document.getElementById("q").value.toLowerCase(), pr = document.getElementById("program").value, me = document.getElementById("mentor").value;
+  return load().students.filter(function (s) {
+    return (!q || (s.name + s.id + s.email).toLowerCase().indexOf(q) >= 0) && (!pr || s.program === pr) && (!me || s.mentor === me) &&
+      (filter === "all" || certStatus(s) === filter);
+  });
+}
+function render() {
+  var all = load().students;
+  document.getElementById("chips").innerHTML = [["all", "All"], ["ready", "Ready"], ["blocked", "Blocked"], ["issued", "Issued"]].map(function (c) {
+    var n = c[0] === "all" ? all.length : all.filter(function (s) { return certStatus(s) === c[0]; }).length;
+    return '<button aria-label="Show ' + c[1] + '" class="' + (filter === c[0] ? "on" : "") + '" onclick="filter=\'' + c[0] + '\';render()">' + c[1] + "<b>" + n + "</b></button>";
+  }).join("");
+  var rows = filtered().reverse();
+  document.getElementById("rows").innerHTML = rows.length ? rows.map(function (s) {
+    var cs = certStatus(s), ps = payStatus(s);
+    return '<tr class="click" onclick="openStudent(\'' + s.id + '\')"><td><b>' + esc(s.name) + "</b><small>" + s.id + " · " + s.mentor + "</small></td><td>" + s.program +
+      "</td><td>" + pill("type", s.type) + '</td><td><div class="progress"><i style="width:' + s.completion + '%"></i></div><small>' + s.completion + "%</small></td><td>" +
+      pill(ps, LABEL[ps]) + "<small>₹" + inr(s.paid) + " of ₹" + inr(s.fee) + "</small></td><td>" + pill(cs, LABEL[cs]) + "</td></tr>";
+  }).join("") : '<tr><td colspan="6" class="empty">No students match these filters</td></tr>';
+}
+render();
+</script>
+</body>
+</html>

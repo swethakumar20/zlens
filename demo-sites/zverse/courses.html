@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses · zVerse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="section-head" style="margin-top:0"><div><h2>All courses</h2><p>Six mentor-led programs with real projects.</p></div></div>
+      <div class="toolbar">
+        <label class="search"><span>⌕</span><input id="q" placeholder="Search by name or skill" aria-label="Search courses"></label>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div class="grid3" id="all"></div>
+    </div>
+  </main>
+</div>
+<script>layout("Courses");
+
+var cat = param("cat") || "All";
+document.getElementById("q").value = param("q") || "";
+function render() {
+  var q = document.getElementById("q").value.toLowerCase();
+  document.getElementById("cats").innerHTML = ["All", "AI", "Data", "Web", "Cloud"].map(function (c) {
+    return '<button type="button" class="cat' + (c === cat ? " on" : "") + '" onclick="cat=\'' + c + '\';render()">' + c + "</button>";
+  }).join("");
+  var list = COURSES.filter(function (c) { return (cat === "All" || c.cat === cat) && (!q || (c.title + " " + c.desc).toLowerCase().indexOf(q) >= 0); });
+  document.getElementById("all").innerHTML = list.length ? list.map(courseCard).join("")
+    : '<div class="empty">No courses match “' + q.replace(/</g, "") + '”. <button class="btn btn-ghost" style="margin-left:8px" onclick="openTutor(\'Suggest a course for me\')">Ask the AI tutor</button></div>';
+  document.querySelectorAll("#all .reveal").forEach(function (e) { e.classList.add("in"); });
+}
+document.getElementById("q").addEventListener("input", render);
+render();
+if (param("welcome")) toast("Signed in. Welcome back!");</script>
+</body>
+</html>

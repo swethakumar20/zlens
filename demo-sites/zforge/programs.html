@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programs · zForge</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="forge.js"></script>
+</head>
+<body>
+<header class="nav" id="nav"></header>
+<main>
+
+<section class="phead"><div class="wrap"><h1>Programs</h1><p>Six career tracks. Live, mentor-led, project-first.</p></div></section>
+<section class="s"><div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="g3" id="list"></div>
+</div></section>
+</main>
+<footer id="foot"></footer>
+<script>layout("Programs");
+
+var track_ = param("track") || "All";
+function render() {
+  document.getElementById("tabs").innerHTML = ["All", "Data", "AI", "Cloud", "Web"].map(function (t) {
+    return '<button type="button" class="' + (t === track_ ? "on" : "") + '" onclick="track_=\'' + t + '\';render()">' + t + "</button>";
+  }).join("");
+  document.getElementById("list").innerHTML = PROGRAMS.filter(function (p) { return track_ === "All" || p.track === track_; })
+    .map(function (p) { return progCard(p, p.id === param("open")); }).join("");
+  document.querySelectorAll("#list .reveal").forEach(function (e) { e.classList.add("in"); });
+}
+render();</script>
+</body>
+</html>

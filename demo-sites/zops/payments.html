@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payments · zOps · PROITBRIDGE</title>
+  <link rel="icon" href="proitbridge-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="ops.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="page-head">
+        <div><h1>Payments</h1><p>Only fully paid students can receive a certificate.</p></div>
+        <div class="actions"><button class="btn btn-ghost" onclick="exportCSV(rowsNow(), 'zops-payments.csv')">⇩ Export CSV</button></div>
+      </div>
+      <div class="grid g4" style="margin-bottom:18px">
+        <div class="card kpi"><div class="label"><i>₹</i>Collected</div><div class="value" id="k-col">0</div></div>
+        <div class="card kpi"><div class="label"><i>!</i>Outstanding</div><div class="value" id="k-out">0</div></div>
+        <div class="card kpi"><div class="label"><i>◐</i>Partly paid</div><div class="value" id="k-part">0</div></div>
+        <div class="card kpi"><div class="label"><i>○</i>Not paid yet</div><div class="value" id="k-pend">0</div></div>
+      </div>
+      <div class="card">
+        <div class="toolbar"><div class="chips" id="chips"></div></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Program</th><th class="num">Fee</th><th class="num">Paid</th><th class="num">Due</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Payments");</script>
+<script>
+
+var filter = "due";
+function rowsNow() {
+  return load().students.filter(function (s) { var p = payStatus(s); return filter === "all" || (filter === "due" ? p !== "paid" : p === filter); });
+}
+function render() {
+  var S = load().students;
+  countUp(document.getElementById("k-col"), S.reduce(function (a, s) { return a + s.paid; }, 0), "₹");
+  countUp(document.getElementById("k-out"), S.reduce(function (a, s) { return a + due(s); }, 0), "₹");
+  countUp(document.getElementById("k-part"), S.filter(function (s) { return payStatus(s) === "partial"; }).length);
+  countUp(document.getElementById("k-pend"), S.filter(function (s) { return payStatus(s) === "pending"; }).length);
+  document.getElementById("chips").innerHTML = [["due", "Balance due"], ["paid", "Paid"], ["all", "All"]].map(function (c) {
+    var n = S.filter(function (s) { var p = payStatus(s); return c[0] === "all" || (c[0] === "due" ? p !== "paid" : p === c[0]); }).length;
+    return '<button aria-label="Show ' + c[1] + '" class="' + (filter === c[0] ? "on" : "") + '" onclick="filter=\'' + c[0] + '\';render()">' + c[1] + "<b>" + n + "</b></button>";
+  }).join("");
+  var rows = rowsNow();
+  document.getElementById("rows").innerHTML = rows.length ? rows.map(function (s) {
+    var p = payStatus(s);
+    var act = p === "paid" ? '<span class="muted" style="color:var(--muted)">' + (s.payments.length ? s.payments[s.payments.length - 1].mode : "") + "</span>"
+      : '<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();recordPayment(\'' + s.id + '\')">Record payment</button> ' +
+        '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();sendReminder(\'' + s.id + '\')">Remind</button>';
+    return '<tr class="click" onclick="openStudent(\'' + s.id + '\')"><td><b>' + esc(s.name) + "</b><small>" + s.id + "</small></td><td>" + s.program +
+      '</td><td class="num">₹' + inr(s.fee) + '</td><td class="num">₹' + inr(s.paid) + '</td><td class="num"><b>₹' + inr(due(s)) + "</b></td><td>" + pill(p, LABEL[p]) +
+      '</td><td style="text-align:right;white-space:nowrap">' + act + "</td></tr>";
+  }).join("") : '<tr><td colspan="7" class="empty">Nothing here</td></tr>';
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in · zVerse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23de2835%22/%3E%3Ctext x=%2216%22 y=%2223%22 font-size=%2220%22 font-family=%22Arial%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22%3Ez%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css" />
+  <!-- zLens tracking snippet -->
+  <script src="zlens-config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="top" id="top"></header>
+    <div class="content">
+
+      <div class="panel" style="max-width:440px;margin:30px auto">
+        <form class="form" id="login">
+          <div><h2>Welcome back</h2><p class="meta" style="margin-top:6px">Sign in to continue learning.</p></div>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
+          <button class="btn btn-red" type="submit">Sign in</button>
+          <p class="meta" style="justify-content:center">New here? <a class="link-red" href="/enroll">Enroll in a course</a></p>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+<script>layout("Sign in");
+
+document.getElementById("login").addEventListener("submit", function (e) {
+  e.preventDefault();
+  track("signed_in");
+  location.href = "/courses?welcome=1";
+});</script>
+</body>
+</html>
